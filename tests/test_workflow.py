@@ -170,3 +170,26 @@ def test_structured_evidence_survives_corrections(flow, clean, monkeypatch):
     outcome = flow.detail(invoice)
     assert outcome["fields"]["number"] == "NQ-2025-0042"
     assert outcome["evidence"]["number"] == {"value": "NQ-2025-004X", "page": 1}
+
+
+@pytest.mark.parametrize(("filename", "printed", "fields", "expected_rule"), [
+    ("MESSY_INVOICE.pdf", ("4 Nov / 25", "APW-81"),
+     {"supplier": "Alder Paper Workshop Ltd", "number": "APW-81",
+      "invoice_date": "4 Nov / 25", "currency": "USD"}, "date.invoice_date"),
+    ("MISSING_FIELDS.pdf", ("Brook Meter Service Ltd", "Grand total: INR 132.00"),
+     {"supplier": "Brook Meter Service Ltd", "number": None, "due_date": None}, "required.number"),
+    ("AMBIGUOUS_INVOICE.pdf", ("Grand total: USD 132.00", "Grand total: USD 172.00"),
+     {"supplier": "Sable Paving Ltd", "number": "SP-055", "currency": "USD", "total": None}, "required.total"),
+])
+def test_review_of_difficult_printed_invoices(flow, clean, filename, printed, fields, expected_rule):
+    invoice = submit(flow, filename)
+    item = flow.detail(invoice)
+    text = "\n".join(page["text"] for page in item["document"]["pages"])
+    assert all(value in text for value in printed)
+    assert item["source"] == "Manual entry"
+    clean[0].update(fields)
+    revision = save(flow, invoice, clean)
+    rules = flow.detail(invoice)["rules"]
+    assert any(rule["id"] == expected_rule and rule["level"] == "FAIL" for rule in rules)
+    with pytest.raises(ReviewError, match="critical"):
+        flow.approve(invoice, revision, "Test clerk", True, True)

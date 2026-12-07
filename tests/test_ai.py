@@ -5,13 +5,13 @@ import requests
 
 from services import ai
 
-PAGES = [{"number": 1, "text": "Printed invoice evidence."}]
+PAGES = [{"number": 1, "text": "Printed invoice evidence. Invoice number X-1. Reference R-1."}]
 
 
 def test_valid_partial_json():
     result = ai.parse('{"number":{"value":"X-1","page":1},"invoice_date":{"value":"impossible","page":44}}', PAGES)
     assert result.number.page == 1
-    assert result.invoice_date.value == "impossible" and result.invoice_date.page is None
+    assert result.invoice_date.value is None and result.invoice_date.page is None
     assert result.total.value is None and result.lines == []
     assert "confidence" not in result.number.model_dump()
 
@@ -84,3 +84,11 @@ def test_generation_schema_keeps_type_contract_and_runtime_limits():
     oversized = json.dumps({"number": {"value": "x" * 2001, "page": 1}})
     with pytest.raises(ai.AIError, match="invalid invoice fields"):
         ai.parse(oversized, PAGES)
+
+
+def test_uncited_page_number_cannot_be_saved_as_invoice_number():
+    pages = [{"number": 1, "text": "Invoice number: NQ-2025-0042"}]
+    with pytest.raises(ai.AIError, match="supported by the cited pages"):
+        ai.parse('{"number":{"value":"1","page":null}}', pages)
+    with pytest.raises(ai.AIError, match="supported by the cited pages"):
+        ai.parse('{"number":{"value":"004","page":1}}', pages)
