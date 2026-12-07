@@ -1,0 +1,18 @@
+<style>
+[data-testid="stSidebar"] { background: #eef4f8; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 {color:#112641; letter-spacing:-.035em;}
+[data-testid="stSidebar"] [role="radiogroup"] {gap:.44rem;}
+[data-testid="stSidebar"] label[data-baseweb="radio"] {padding:.30rem .35rem; border-radius:.5rem;}
+[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked) {background:#dcebea; font-weight:650;}
+[data-testid="stMainBlockContainer"] {padding-top:4.6rem; max-width:1500px;}
+[data-testid="stMetric"] {background:#ffffff;border:1px solid #dbe4ee;border-radius:14px;padding:1rem;min-height:104px;}
+[data-testid="stMetricValue"] {font-weight:665; font-size:clamp(1rem,2vw,1.8rem);}
+[data-testid="stHeadingWithActionElements"] h1 {letter-spacing:-.045em;}
+.civic-hero {background:linear-gradient(105deg,#11243e,#193852 73%,#155354);color:white;border-radius:19px;padding:clamp(1.2rem,3vw,2.7rem); margin-bottom:1.05rem;}
+.civic-hero h1 {font-size:clamp(2.05rem,4vw,3.4rem); line-height:1.08; margin:.38rem 0 .72rem; color:#fff; font-weight:690; letter-spacing:-.055em;}
+.civic-hero p {color:#e1edf1;margin:0;}
+[data-testid="stAppDeployButton"] {display:none;}
+[data-testid="stDataFrame"] {border-radius:10px;}
+.st-key-review_actions [data-testid="stButton"] button {min-height:2.6rem;}
+@media(max-width:650px) { [data-testid="stMainBlockContainer"] {padding-top:4.2rem;} [data-testid="stMetric"] {min-height:70px;} }
+</style>
