@@ -60,6 +60,6 @@ Codex helped implement and test the code, generate synthetic fixtures and draft 
 
 Integrate supplier master data and purchase-order matching. Add authenticated roles, segregation of duties and finance-specific approval limits. Design a council-approved payment system integration with reconciliation and independent audit. Establish hardened deployment, data retention and encryption, monitoring and alerting, formal accessibility checks and a larger multilingual accuracy and load benchmark.
 
-## Demo: [3:35 screen recording](docs/civicinvoice-demo.mp4)
+## Demo: [(https://www.loom.com/share/cdffe714d42f42fab5308bce56cb6801)]
 
 The captioned recording shows actual Chromium runs with synthetic PDF and scan uploads, duplicate prevention, arithmetic checks, approval and the audit trail. The walkthrough uses manual entry. The [verification log](VERIFICATION_LOG.md) records the live Ollama timeouts and the incorrect invoice number returned by the smaller model.
