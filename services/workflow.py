@@ -166,7 +166,8 @@ class Workflow:
             record |= bool(inserted)
         if record:
             audit(conn, item["id"], "Duplicate detection", reviewer,
-                  {"matches": [m["id"] for m in matches],
+                  {"match_record_ids": [m["id"] for m in matches],
+                   "matched_invoice_ids": [m["matched_id"] for m in matches],
                    "classification": CONFIRMED if any(m["classification"] == CONFIRMED for m in matches)
                    else POTENTIAL if matches else CLEAR})
         return matches

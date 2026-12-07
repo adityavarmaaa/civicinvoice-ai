@@ -71,7 +71,13 @@ def verify(fields, lines, document, cfg, today=None):
     computed_tax = []
     for index, line in enumerate(lines, 1):
         prefix = f"line.{index}"
-        qty, unit, rate, value = (number(line.get(key)) for key in ("quantity", "unit_price", "tax_rate", "line_total"))
+        qty = number(line.get("quantity"))
+        unit = number(line.get("unit_price"))
+        rate_text = (line.get("tax_rate") or "").strip()
+        if rate_text.endswith("%"):
+            rate_text = rate_text[:-1].strip()
+        rate = number(rate_text)
+        value = number(line.get("line_total"))
         check(f"{prefix}.description", bool(line.get("description")), "Line description is missing.", severity="WARNING")
         for key, amount in (("quantity", qty), ("unit_price", unit), ("line_total", value), ("tax_rate", rate)):
             if key != "tax_rate" or line.get(key):

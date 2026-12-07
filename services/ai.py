@@ -11,7 +11,9 @@ Use the supplied schema. Copy each printed value exactly and cite its page. The 
 Use null for absent, conflicting or unreadable values and pages. Never infer invoice numbers,
 currency, dates, tax or totals. Separate supplier from customer, invoice date from due date and
 subtotal from grand total. Include one row per printed line item, using [] when none are identifiable.
-Exclude bank details and payment links."""
+Exclude bank details and payment links.Every object must include every schema property. For each evidence field,
+always return both "value" and "page". Use null for either when unavailable.
+Never return an evidence object containing only a page number."""
 
 
 class AIError(RuntimeError):
@@ -47,17 +49,27 @@ def parse(content, pages):
 
 
 def generation_schema():
-    """Constrain structure in Ollama and enforce size limits during Pydantic parsing."""
+    """Require every schema field while retaining nullable evidence values."""
     def simplify(node):
         if isinstance(node, list):
             return [simplify(item) for item in node]
+
         if isinstance(node, dict):
-            return {key: simplify(value) for key, value in node.items()
-                    if key not in {"title", "default", "maxLength", "maxItems", "minimum"}}
+            result = {
+                key: simplify(value)
+                for key, value in node.items()
+                if key not in {"title", "default", "maxLength", "maxItems", "minimum"}
+            }
+
+            properties = result.get("properties")
+            if isinstance(properties, dict):
+                result["required"] = list(properties.keys())
+
+            return result
+
         return node
 
     return simplify(Invoice.model_json_schema())
-
 
 def extract(pages, cfg):
     if cfg.demo_public:

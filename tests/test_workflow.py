@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import sqlite3
+import json
 
 import pytest
 
@@ -193,3 +194,30 @@ def test_review_of_difficult_printed_invoices(flow, clean, filename, printed, fi
     assert any(rule["id"] == expected_rule and rule["level"] == "FAIL" for rule in rules)
     with pytest.raises(ReviewError, match="critical"):
         flow.approve(invoice, revision, "Test clerk", True, True)
+
+def test_potential_match_audit_ids_are_distinct(flow, clean):
+    submit(flow, "ARITHMETIC_ERROR.pdf")
+
+    original = submit(flow, "CLEAN_INVOICE.pdf")
+    save(flow, original, clean)
+
+    current = submit(flow, "MESSY_INVOICE.pdf")
+    clean[0]["number"] = "NQ-2025-0043"
+    save(flow, current, clean)
+
+    matches = flow.detail(current)["matches"]
+    assert len(matches) == 1
+    assert matches[0]["matched_id"] == original
+
+    events = flow.store.rows(
+        """SELECT details FROM audit_events
+           WHERE invoice_id=? AND event='Duplicate detection'
+           ORDER BY id DESC""",
+        (current,),
+    )
+
+    assert events
+    details = json.loads(events[0]["details"])
+    assert details["match_record_ids"] == [matches[0]["id"]]
+    assert details["matched_invoice_ids"] == [original]
+    assert details["match_record_ids"] != details["matched_invoice_ids"]
